@@ -1,198 +1,247 @@
-# Travel Insurance Premium Calculator
+````markdown
+# Nexus Guard Insurance: Travel Premium Calculator
 
-## Описание
+![Java](https://img.shields.io/badge/Java-24-orange?style=flat-square&logo=openjdk)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5.3-brightgreen?style=flat-square&logo=springboot)
+![License](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)
 
-**Travel Insurance Premium Calculator** — это современное веб-приложение для расчета страховых премий по страхованию путешествий. Приложение разработано на Java с использованием Spring Boot и предоставляет как веб-интерфейс, так и REST API для интеграции с внешними системами.
+---
 
-## Основные возможности
+## Overview
 
-### Типы страховых рисков
-- **TRAVEL_MEDICAL** — медицинское страхование
-- **TRAVEL_CANCELLATION** — страхование отмены поездки  
-- **TRAVEL_EVACUATION** — страхование эвакуации
-- **TRAVEL_SPORT_ACTIVITIES** — страхование спортивных активностей
-- **TRAVEL_THIRD_PARTY_LIABILITY** — страхование гражданской ответственности
-- **TRAVEL_LOSS_BAGGAGE** — страхование потери багажа
+**Nexus Guard Insurance** is a full-stack web application for calculating travel insurance premiums.
 
-### Расчет премий
-Приложение использует сложную систему расчета премий, учитывающую множество факторов:
+Built with **Java 24** and **Spring Boot 3.5.3**, the system provides:
 
-#### Медицинское страхование (TRAVEL_MEDICAL):
-- Количество дней поездки
-- Страна назначения и базовый тариф
-- Возраст застрахованного
-- Уровень медицинского лимита (LEVEL_10000, LEVEL_15000, LEVEL_50000, LEVEL_100000)
+- A configurable underwriting engine for premium calculation  
+- Web UI for manual policy creation  
+- REST API for third-party integrations  
+- Background jobs for agreement export  
+- Flexible business-rule toggles via properties  
 
-#### Страхование отмены поездки (TRAVEL_CANCELLATION):
-- Стоимость поездки
-- Возраст застрахованного
-- Рейтинг безопасности страны назначения
+The project demonstrates clean layered architecture, modular business logic, and scalable API design.
 
-### Интерфейсы
+---
 
-#### Web UI (Веб-интерфейс)
-- **V1**: `http://localhost:8080/insurance/travel/web/v1` — Форма для одного путешественника
-- **V2**: `http://localhost:8080/insurance/travel/web/v2` — Расширенная форма для нескольких путешественников
+## Key Features
 
-#### REST API
-- **V1**: `POST http://localhost:8080/insurance/travel/api/v1/` — API для одного путешественника
-- **V2**: `POST http://localhost:8080/insurance/travel/api/v2/` — API для группы путешественников
+### Supported Insurance Risks
 
-#### Дополнительные эндпоинты
-- **GET Agreement**: `GET http://localhost:8080/insurance/travel/internal/{uuid}` — Получение договора по UUID
+- **TRAVEL_MEDICAL** – Medical expenses coverage  
+- **TRAVEL_CANCELLATION** – Trip cancellation protection  
+- **TRAVEL_EVACUATION** – Emergency evacuation services  
+- **TRAVEL_SPORT_ACTIVITIES** – Coverage for sports and high-risk activities  
+- **TRAVEL_THIRD_PARTY_LIABILITY** – Personal liability insurance  
+- **TRAVEL_LOSS_BAGGAGE** – Baggage loss and damage protection  
 
-## Технический стек
+---
 
-- **Java 24** (OpenJDK)
-- **Spring Boot 3.5.3**
-- **Spring Data JPA** — для работы с базой данных
-- **Spring Validation** — валидация данных
-- **Thymeleaf** — шаблонизатор для веб-интерфейса
-- **Liquibase** — миграции базы данных
-- **H2 Database** — встроенная база данных (для разработки)
-- **MySQL** — production база данных
-- **Lombok** — упрощение кода
-- **JUnit 5** — тестирование
-- **Mockito** — мокирование для тестов
+### Premium Calculation Engine
 
-## Архитектура проекта
+The underwriting system calculates premiums using dynamic risk parameters.
 
+#### Medical Coverage Factors
+
+- Trip duration  
+- Destination country base rate  
+- Applicant age coefficient  
+- Selected medical limit level (`10k`, `15k`, `50k`, `100k`)  
+
+#### Cancellation Coverage Factors
+
+- Total trip cost  
+- Applicant age  
+- Destination safety risk coefficient  
+
+The calculation logic is modular and can be enabled or disabled via configuration flags.
+
+---
+
+## Interfaces & Endpoints
+
+### Web UI
+
+| Version | Description | URL |
+|----------|-------------|------|
+| V1 | Single traveler | `http://localhost:8080/insurance/travel/web/v1` |
+| V2 | Multi-traveler / group policy | `http://localhost:8080/insurance/travel/web/v2` |
+
+---
+
+### REST API
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/insurance/travel/api/v1/` | Create agreement (single person) |
+| POST | `/insurance/travel/api/v2/` | Create agreement (group) |
+| GET  | `/insurance/travel/internal/{uuid}` | Retrieve agreement by UUID |
+
+---
+
+## Tech Stack
+
+### Backend
+- Java 24 (OpenJDK)
+- Spring Boot 3.5.3
+- Spring Validation
+
+### Persistence
+- Spring Data JPA
+- Hibernate
+
+### Database
+- H2 (Development / In-memory)
+- MySQL (Production-ready)
+
+### Migrations
+- Liquibase
+
+### Frontend
+- Thymeleaf Templates
+
+### Testing
+- JUnit 5
+- Mockito
+
+### Utilities
+- Lombok
+
+---
+
+## Project Architecture
+
+```text
+src/main/java/
+├── core/
+│   ├── api/              # API interfaces & contracts
+│   ├── domain/           # JPA entities
+│   ├── repositories/     # Data access layer
+│   ├── services/         # Business services
+│   ├── underwriting/     # Premium calculation engine
+│   └── validations/      # Business rule validations
+├── dto/                  # DTOs (v1/v2)
+├── rest/                 # REST controllers
+├── web/                  # Web controllers (Thymeleaf)
+└── jobs/                 # Background tasks & XML exporters
 ```
-src/main/java/ru/itlab/ensuranceapp/
-├── core/                          # Бизнес-логика
-│   ├── api/                       # API интерфейсы и DTO
-│   ├── domain/                    # JPA сущности
-│   ├── repositories/              # Spring Data репозитории
-│   ├── services/                  # Сервисный слой
-│   ├── underwriting/              # Система расчета премий
-│   ├── validations/               # Валидация бизнес-правил
-│   └── util/                      # Утилиты
-├── dto/                           # DTO для REST API
-│   ├── v1/                        # DTO версии 1
-│   ├── v2/                        # DTO версии 2
-│   └── internal/                  # Внутренние DTO
-├── rest/                          # REST контроллеры
-│   ├── v1/                        # API версии 1
-│   ├── v2/                        # API версии 2
-│   └── internal/                  # Внутренние API
-├── web/                           # Web контроллеры
-│   ├── v1/                        # Web UI версии 1
-│   └── v2/                        # Web UI версии 2
-└── jobs/                          # Фоновые задачи
-```
 
-## Быстрый старт
+Architecture follows a clear separation of concerns:
 
-### Требования
+- Domain-driven business logic  
+- REST and Web layers isolated from core engine  
+- Configurable underwriting modules  
+- Independent validation components  
+
+---
+
+## Quick Start
+
+### Prerequisites
+
 - Java 24+
 - Gradle 8.14+
 
-### Запуск приложения
+---
 
-1. **Клонируйте репозиторий:**
+### Clone Repository
+
 ```bash
-git clone <repository-url>
-cd ensurance-app
+git clone https://github.com/gtimuri/nexus-guard-insurance.git
+cd nexus-guard-insurance
 ```
 
-2. **Настройте Java (если используете другую версию):**
-```bash
-# Создайте файл gradle.properties
-echo "org.gradle.java.home=<path_to_java_sdk>" > gradle.properties
-```
+---
 
-3. **Запустите приложение:**
+### Run Application
+
 ```bash
 ./gradlew bootRun
 ```
 
-4. **Откройте в браузере:**
-   - Web UI V1: http://localhost:8080/insurance/travel/web/v1
-   - Web UI V2: http://localhost:8080/insurance/travel/web/v2
+---
 
-### Запуск тестов
-```bash
-./gradlew test
+### Open in Browser
+
+```
+http://localhost:8080/insurance/travel/web/v1
 ```
 
-## Конфигурация
+---
 
-### База данных
-Приложение поддерживает две конфигурации БД:
+## Configuration
 
-#### H2 (по умолчанию, для разработки):
-```properties
-spring.datasource.url=jdbc:h2:mem:testdb
-spring.datasource.username=sa
-spring.datasource.password=
-spring.h2.console.enabled=true
+The application supports multiple profiles.
+
+- **H2** is used by default for development  
+- **MySQL** can be configured for production  
+
+Main configuration file:
+
+```
+src/main/resources/application.properties
 ```
 
-#### MySQL (для production):
-```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/ensurance
-spring.datasource.username=root
-spring.datasource.password=your_password
-spring.datasource.driverClassName=com.mysql.cj.jdbc.Driver
-```
+---
 
-### Настройки бизнес-логики
+### Business Logic Toggles
+
 ```properties
-# Включить/выключить коэффициенты
+# Enable / Disable medical limit coefficient
 medical.risk.limit.level.enabled=true
+
+# Enable / Disable age coefficient
 medical.risk.age.coefficient.enabled=true
 
-# Настройки экспорта XML
+# XML export job configuration
 agreement.xml.exporter.job.enabled=true
 agreement.xml.exporter.job.path=./export/agreements
-agreement.xml.exporter.job.thread.count=5
 ```
 
-## Примеры использования
+These toggles allow enabling/disabling underwriting components without modifying the codebase.
 
-### REST API V1 (один путешественник)
-```bash
-curl -X POST http://localhost:8080/insurance/travel/api/v1/ \
-  -H "Content-Type: application/json" \
-  -d '{
-    "personFirstName": "John",
-    "personLastName": "Doe",
-    "personCode": "123456-12345",
-    "personBirthDate": "1990-01-01",
-    "agreementDateFrom": "2025-07-01",
-    "agreementDateTo": "2025-07-10",
-    "country": "SPAIN",
-    "medicalRiskLimitLevel": "LEVEL_10000",
-    "selected_risks": ["TRAVEL_MEDICAL"]
-  }'
-```
+---
 
-### REST API V2 (группа путешественников)
+## API Usage Example (V2 – Group Policy)
+
 ```bash
 curl -X POST http://localhost:8080/insurance/travel/api/v2/ \
   -H "Content-Type: application/json" \
   -d '{
-    "agreementDateFrom": "2025-07-01",
-    "agreementDateTo": "2025-07-10",
+    "agreementDateFrom": "2026-07-01",
+    "agreementDateTo": "2026-07-10",
     "country": "SPAIN",
-    "selected_risks": ["TRAVEL_MEDICAL", "TRAVEL_CANCELLATION"],
+    "selected_risks": ["TRAVEL_MEDICAL"],
     "persons": [
       {
         "personFirstName": "John",
         "personLastName": "Doe",
-        "personCode": "123456-12345",
         "personBirthDate": "1990-01-01",
-        "medicalRiskLimitLevel": "LEVEL_10000",
-        "travelCost": 1000.00
-      },
-      {
-        "personFirstName": "Jane",
-        "personLastName": "Doe",
-        "personCode": "654321-54321",
-        "personBirthDate": "1985-05-15",
-        "medicalRiskLimitLevel": "LEVEL_15000",
-        "travelCost": 1500.00
+        "medicalRiskLimitLevel": "LEVEL_10000"
       }
     ]
   }'
 ```
+
+---
+
+## Development Highlights
+
+- Modular underwriting architecture  
+- Clean layered structure  
+- Versioned REST API (v1 / v2)  
+- Configurable risk coefficients  
+- XML export background processing  
+- Unit-tested service layer  
+
+---
+
+## License
+
+This project is licensed under the MIT License.
+
+---
+
+## Author
+
+Developed by **gtimuri**
+````
