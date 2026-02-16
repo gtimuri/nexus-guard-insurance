@@ -1,4 +1,3 @@
-````markdown
 # Nexus Guard Insurance: Travel Premium Calculator
 
 ![Java](https://img.shields.io/badge/Java-24-orange?style=flat-square&logo=openjdk)
@@ -243,5 +242,5 @@ This project is licensed under the MIT License.
 
 ## Author
 
-Developed by **gtimuri**
+Developed by **Timur Gildeev**
 ````
